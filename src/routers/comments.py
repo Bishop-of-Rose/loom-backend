@@ -1,14 +1,13 @@
 from uuid import UUID
 
-from asyncpg.exceptions import ForeignKeyViolationError
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.exc import IntegrityError
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.database import get_session
 from ..core.dependencies import get_current_user
-from ..models import Comment, User
-from ..schemas import CommentCreate, CommentResponse, CommentUpdate
+from ..models import User
+from ..schemas import CommentCreate, CommentUpdate, CommentResponse
+from ..services import comment_create, comment_update, comment_delete
 
 router = APIRouter(
     prefix='/comments',
@@ -21,23 +20,7 @@ async def create_comment(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    comment = Comment(**comment.model_dump())
-    comment.author_id = current_user.id
-
-    try:
-        session.add(comment)
-        await session.commit()
-        await session.refresh(comment)
-
-    except IntegrityError as e:
-        if isinstance(getattr(e.orig, '__cause__', None), ForeignKeyViolationError):
-            ref = 'post' if comment.commented is not None else 'comment'
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=f'Comment reference {ref} not found',
-            )
-
-    return comment
+    return await comment_create(comment, current_user, session)
 
 @router.put('/{comment_id}', response_model=CommentResponse)
 async def update_comment(
@@ -46,22 +29,7 @@ async def update_comment(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    comment = await session.get(Comment, comment_id)
-    if comment is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail='Comment not found'
-        )
-
-    if comment.author_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail='Unauthorised to update comment',
-        )
-
-    comment.content = edit.content
-    await session.commit()
-    await session.refresh(comment)
-    return comment
+    return await comment_update(comment_id, edit, current_user, session)
 
 @router.delete('/{comment_id}', status_code=status.HTTP_204_NO_CONTENT)
 async def delete_comment(
@@ -69,17 +37,4 @@ async def delete_comment(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    comment = await session.get(Comment, comment_id)
-    if comment is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail='Comment not found'
-        )
-
-    if comment.author_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail='Unauthorised to delete comment',
-        )
-
-    await session.delete(comment)
-    await session.commit()
+    return await comment_delete(comment_id, current_user, session)

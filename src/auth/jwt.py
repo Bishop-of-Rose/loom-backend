@@ -21,7 +21,7 @@ from ..util.security import create_access_token
 router = APIRouter(prefix='/auth/jwt', tags=['JWT Authentication'])
 
 @router.post('/register', status_code=status.HTTP_201_CREATED, response_model=UserResponse)
-@limiter.limit('10/minute')
+@limiter.limit('5/minute')
 async def register(request: Request,
                    response: Response,
                    user: RegistrationRequestForm,
@@ -48,7 +48,7 @@ async def register(request: Request,
     return user
 
 @router.post('/login')
-@limiter.limit('10/minute')
+@limiter.limit('5/minute')
 async def login(request: Request,
                 response: Response,
                 data: LoginForm,

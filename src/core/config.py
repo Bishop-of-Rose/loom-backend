@@ -2,6 +2,7 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
+    ENVIRONMENT: str
     FRONTEND_URL: str | list[str]
     TEST_DATABASE_URL: str
     DATABASE_URL: str
@@ -21,6 +22,10 @@ class Settings(BaseSettings):
 
         self.FRONTEND_URL = self.FRONTEND_URL.split(',')
         return self
+
+    @property
+    def DEBUG(self):
+        return self.ENVIRONMENT == 'development'
 
     model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8')
 

@@ -1,12 +1,13 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.database import get_session
 from ..core.dependencies import get_current_user
-from ..models import Post, User
+from ..models import User
 from ..schemas import PostCreate, PostResponse, PostUpdate
+from ..services import post_create, post_update, post_delete
 
 router = APIRouter(prefix='/posts', tags=['Posts'])
 
@@ -16,13 +17,7 @@ async def create_post(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    post = Post(**post.model_dump())
-    post.author_id = current_user.id
-
-    session.add(post)
-    await session.commit()
-    await session.refresh(post)
-    return post
+    return await post_create(post, current_user, session)
 
 @router.put('/{post_id}', response_model=PostResponse)
 async def update_post(
@@ -31,25 +26,7 @@ async def update_post(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    post = await session.get(Post, post_id)
-    if post is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail='Post not found'
-        )
-
-    if post.author_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail='Unauthorised to update this post',
-        )
-
-    edit = edit.model_dump(exclude_unset=True)
-    for field in edit:
-        setattr(post, field, edit[field])
-
-    await session.commit()
-    await session.refresh(post)
-    return post
+    return await post_update(post_id, edit, current_user, session)
 
 @router.delete('/{post_id}', status_code=status.HTTP_204_NO_CONTENT)
 async def delete_post(
@@ -57,17 +34,4 @@ async def delete_post(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    post = await session.get(Post, post_id)
-    if post is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail='Post not found'
-        )
-
-    if post.author_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail='Unauthorised to delete this post',
-        )
-
-    await session.delete(post)
-    await session.commit()
+    return await post_delete(post_id, current_user, session)

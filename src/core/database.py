@@ -8,7 +8,7 @@ from .config import settings
 class Base(DeclarativeBase):
     pass
 
-engine = create_async_engine(settings.DATABASE_URL, echo=True)
+engine = create_async_engine(settings.DATABASE_URL, echo=settings.DEBUG)
 local = async_sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 async def get_session() -> AsyncGenerator[AsyncSession]:
