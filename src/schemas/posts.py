@@ -7,16 +7,16 @@ from .profiles import MinProfileResponse
 
 class PostCreate(BaseModel):
     title: str
-    content: str
+    body: str
 
 class PostUpdate(BaseModel):
     title: str | None = None
-    content: str | None = None
+    body: str | None = None
 
 class PostResponse(BaseModel):
     id: UUID
     title: str
-    content: str
+    body: str
     media: set[str]
     likes_count: int
     dislikes_count: int

@@ -14,7 +14,7 @@ class Post(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
     author_id: Mapped[UUID] = mapped_column(ForeignKey('profiles.id', ondelete='CASCADE'))
     title: Mapped[str] = mapped_column()
-    content: Mapped[str] = mapped_column()
+    body: Mapped[str] = mapped_column()
     media: Mapped[set[str]] = mapped_column(ARRAY(String), default=[])
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

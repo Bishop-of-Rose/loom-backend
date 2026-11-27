@@ -94,7 +94,7 @@ async def logged_out():
 async def created_post(
     client: AsyncClient, auth_header: dict[str, str]
 ) -> dict[str, Any]:
-    payload = {'title': 'random title', 'content': 'random content'}
+    payload = {'title': 'random title', 'body': 'random body'}
     res = await client.post('/posts', headers=auth_header, json=payload)
     post = res.json()
     return post

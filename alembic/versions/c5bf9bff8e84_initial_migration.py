@@ -1,8 +1,8 @@
 """initial migration
 
-Revision ID: 24692b71eeba
+Revision ID: c5bf9bff8e84
 Revises: 
-Create Date: 2026-10-29 00:03:08.310435
+Create Date: 2026-11-27 10:02:40.111670
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '24692b71eeba'
+revision: str = 'c5bf9bff8e84'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -44,7 +44,7 @@ def upgrade() -> None:
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('author_id', sa.Uuid(), nullable=False),
     sa.Column('title', sa.String(), nullable=False),
-    sa.Column('content', sa.String(), nullable=False),
+    sa.Column('body', sa.String(), nullable=False),
     sa.Column('media', sa.ARRAY(sa.String()), nullable=False),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),

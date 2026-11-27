@@ -7,7 +7,7 @@ from src.schemas import PostResponse
 async def test_create_post_success(
     client: AsyncClient, auth_header: dict[str, str]
 ):
-    payload = {'title': 'random title', 'content': 'random content'}
+    payload = {'title': 'random title', 'body': 'random body'}
     res = await client.post('/posts', headers=auth_header, json=payload)
     assert res.status_code == 201
     post = res.json()
@@ -18,7 +18,7 @@ async def test_create_post_success(
 async def test_update_post_success(
     client: AsyncClient, auth_header: dict[str, str], created_post: dict[str, Any]
 ):
-    payload = {'title': 'updated title', 'content': 'updated content'}
+    payload = {'title': 'updated title', 'body': 'updated body'}
     res = await client.put(
         f'/posts/{created_post['id']}', headers=auth_header, json=payload
     )
